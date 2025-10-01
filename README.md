@@ -43,7 +43,8 @@ The script blocks the following removable storage device classes:
 
 ## Files Included
 
-- `Block-USBStorage.ps1` - Main PowerShell script
+- `Block-USBStorage.ps1` - Main PowerShell script to block USB devices
+- `Unblock-USBStorage.ps1` - Reversal script to unblock USB devices
 - `README.md` - This documentation file
 
 ## Installation & Usage
@@ -246,9 +247,25 @@ The log includes:
 
 ## Reverting/Unblocking USB Devices
 
-If you need to reverse the USB blocking policy, use the following PowerShell commands:
+If you need to reverse the USB blocking policy, use the included **Unblock-USBStorage.ps1** script.
 
-### Quick Unblock Script
+### Using the Unblock Script (Recommended)
+
+```powershell
+# Run as Administrator
+.\Unblock-USBStorage.ps1
+```
+
+The unblock script will:
+- ✅ Remove all USB blocking registry settings
+- ✅ Clean up all device class restrictions (Deny_Read, Deny_Write, Deny_Execute)
+- ✅ Force Group Policy update
+- ✅ Verify that all policies have been removed
+- ✅ Create a detailed log at `C:\Windows\Logs\Unblock-USBStorage.log`
+
+**Note**: A system restart is recommended after unblocking to ensure all changes take full effect.
+
+### Quick Manual Unblock (Alternative)
 
 ```powershell
 # Run as Administrator
@@ -258,10 +275,10 @@ $BasePath = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\RemovableStorageDevices"
 if (Test-Path $BasePath) {
     Remove-Item -Path $BasePath -Recurse -Force
     Write-Host "USB blocking policies removed successfully" -ForegroundColor Green
-    
+
     # Force Group Policy update
     gpupdate /force
-    
+
     Write-Host "Please restart the computer for changes to take full effect" -ForegroundColor Yellow
 } else {
     Write-Host "No USB blocking policies found" -ForegroundColor Yellow
